@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6b5ce7">
+<title>MILIY Hub — Общая база</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050811;
+  --rail:#090e1c;
+  --panel:#0f172a;
+  --panel2:#162038;
+  --card:#0b1222;
+  --line:rgba(148,163,184,.18);
+  --line-strong:rgba(155,140,255,.58);
+  --text:#f1f5ff;
+  --muted:#94a3b8;
+  --accent:#9b8cff;
+  --accent2:#6b5ce7;
+  --gold:#f5c451;
+  --danger:#e06377;
+  --ok:#4fd1a5;
+  --info:#38bdf8;
+  --radius:15px;
+  --doc-fs:15px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:
+    radial-gradient(850px 460px at 12% -6%, rgba(107,92,231,.2), transparent 65%),
+    radial-gradient(750px 440px at 92% 4%, rgba(56,189,248,.12), transparent 65%),
+    var(--bg);
+  color:var(--text);
+  font:14px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  overflow:hidden;
+}
+
+.shell{display:grid;grid-template-columns:256px 1fr;height:100vh;width:100vw}
+.rail{background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:14px 12px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--accent2),var(--info));display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;flex-shrink:0}
+.brand-name{font-weight:800;font-size:15.5px;letter-spacing:-.01em}
+.brand-tag{font-size:11px;color:var(--muted)}
+
+.user-box{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:9px}
+.user-row{display:flex;align-items:center;gap:10px}
+.ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#25345e,#141d36);border:1.5px solid var(--line-strong);display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;overflow:hidden;flex-shrink:0}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava.sm{width:28px;height:28px;font-size:11.5px}
+.ava.lg{width:64px;height:64px;font-size:22px}
+
+.nav-sec{display:flex;flex-direction:column;gap:4px}
+.nav-lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 10px 2px;font-weight:700}
+.nav-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:1px solid transparent;color:var(--muted);padding:9px 11px;border-radius:11px;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.nav-item:hover{background:rgba(155,140,255,.1);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(107,92,231,.3),rgba(56,189,248,.14));border-color:var(--line-strong);color:#fff}
+.chip{font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(155,140,255,.2);color:#e5e2ff;font-weight:700}
+.chip.red{background:rgba(224,99,119,.24);color:#ffb3bf}
+
+.rail-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+
+.main{display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative}
+.topbar{height:54px;border-bottom:1px solid var(--line);background:rgba(9,14,28,.85);backdrop-filter:blur(10px);padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.tb-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.25);color:#dce6ff}
+.badge.gold{background:rgba(245,196,81,.15);border-color:rgba(245,196,81,.45);color:#ffe28a}
+.badge.green{background:rgba(79,209,165,.15);border-color:rgba(79,209,165,.42);color:#9ef0d4}
+.badge.red{background:rgba(224,99,119,.2);border-color:rgba(224,99,119,.5);color:#ff9dad}
+
+.content{flex:1;overflow-y:auto;padding:16px 20px 26px;position:relative}
+
+.lock-screen{position:absolute;inset:0;z-index:850;background:rgba(5,8,17,.96);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:24px}
+.lock-screen.open{display:flex}
+.lock-box{max-width:500px;width:100%;background:var(--panel);border:1px solid rgba(224,99,119,.6);border-radius:18px;padding:26px;text-align:center}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+h2{margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
+h3{margin:0 0 8px;font-size:14.5px}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 4px;font-weight:600}
+
+input,textarea,select{width:100%;background:#070c18;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:130px;resize:vertical}
+
+button{border:0;border-radius:10px;padding:8px 13px;background:linear-gradient(135deg,var(--accent2),#5445c4);color:#fff;font-weight:650;font-size:13px;cursor:pointer;transition:filter .14s ease,transform .12s ease}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button.sec{background:var(--panel2);border:1px solid var(--line)}
+button.sec:hover:not(:disabled){border-color:var(--line-strong)}
+button.gold{background:linear-gradient(135deg,#e2ad2b,#b8820c);color:#141005;font-weight:750}
+button.red{background:linear-gradient(135deg,#99384c,#722434)}
+button.ok{background:linear-gradient(135deg,#2b9e78,#1f7a5c)}
+button.xs{padding:5px 9px;font-size:11.5px;border-radius:8px}
+
+.row-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.muted{font-size:12px;color:var(--muted)}
+
+.docs-grid{display:grid;grid-template-columns:320px 1fr;gap:16px;height:calc(100vh - 92px)}
+.col-scroll{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.doc-items{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-top:10px;padding-right:3px}
+.doc-btn{width:100%;text-align:left;background:#0a1020;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--text);display:flex;flex-direction:column;gap:4px}
+.doc-btn:hover{border-color:var(--line-strong)}
+.doc-btn.active{background:linear-gradient(135deg,rgba(107,92,231,.28),rgba(22,32,56,.95));border-color:var(--line-strong)}
+.doc-body{white-space:pre-wrap;overflow-wrap:anywhere;background:#070c18;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:240px;margin-top:12px;font-size:var(--doc-fs);line-height:1.65}
+.viewer-box.focus{position:fixed;inset:14px;z-index:900;overflow-y:auto;background:#0b1122;border-color:var(--line-strong)}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.img-tile{background:#070c18;border:1px solid var(--line);border-radius:10px;padding:6px}
+.img-tile img{width:100%;height:105px;object-fit:contain;border-radius:7px;display:block}
+
+.lobby-grid{display:grid;grid-template-columns:320px 1fr;gap:16px;height:calc(100vh - 92px)}
+.lobby-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.lobby-row{background:#0a1020;border:1px solid var(--line);border-radius:11px;padding:10px;cursor:pointer;display:flex;align-items:center;gap:9px}
+.lobby-row:hover,.lobby-row.active{border-color:var(--line-strong);background:#15203b}
+.chat-wrap{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.chat-feed{flex:1;overflow-y:auto;padding:12px;background:#070c18;border:1px solid var(--line);border-radius:11px;margin:10px 0;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:78%;background:#131d36;border:1px solid var(--line);border-radius:13px;padding:9px 12px;align-self:flex-start}
+.msg.mine{align-self:flex-end;background:linear-gradient(135deg,rgba(107,92,231,.34),rgba(56,189,248,.16));border-color:var(--line-strong)}
+.pkg-box{margin-top:8px;padding:9px 11px;border-radius:10px;background:#080e1c;border:1px solid rgba(79,209,165,.4)}
+
+.stat{background:#080e1c;border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat strong{display:block;font-size:24px;color:var(--gold);margin-top:4px}
+
+.upd-slot{margin-top:12px}
+.upd-preview-code{background:#060a14;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;max-height:110px;overflow:auto;color:#cbd5e1;margin-top:8px}
+
+.modal{position:fixed;inset:0;z-index:1000;background:rgba(4,7,15,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{width:100%;max-width:540px;background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;padding:20px;max-height:90vh;overflow-y:auto}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:7px;max-width:340px}
+.toast{background:#15203b;border:1px solid var(--line-strong);padding:10px 14px;border-radius:11px;font-size:12.5px}
+.toast.ok{border-color:rgba(79,209,165,.6)}
+.toast.err{border-color:rgba(224,99,119,.65)}
+
+@media(max-width:960px){
+  .shell{grid-template-columns:1fr;height:auto;overflow:auto}
+  body{overflow:auto}
+  .rail,.main,.docs-grid,.lobby-grid{height:auto;overflow:visible}
+  .docs-grid,.lobby-grid,.g2,.g3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-name">MILIY Hub</div>
+        <div class="brand-tag">v4.0 · Firebase Realtime Sync</div>
+      </div>
+    </div>
+
+    <div class="user-box">
+      <div class="user-row">
+        <div class="ava" id="sideAva">Г</div>
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="sideUser">Гость</div>
+          <div style="font-size:11px;color:var(--muted)" id="sideRole">Free</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="sec xs" style="flex:1" id="openAuthBtn">Войти / Рег.</button>
+        <button type="button" class="sec xs" style="flex:1" id="openProfBtn">Профиль</button>
+      </div>
+    </div>
+
+    <div class="nav-sec">
+      <div class="nav-lbl">Рабочее пространство</div>
+      <button type="button" class="nav-item active" data-tab="docs">
+        <span>📚 Документы</span><span class="chip" id="cntDocs">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="lobbies">
+        <span>💬 Лобби и пакеты</span><span class="chip" id="cntLobbies">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="trash">
+        <span>🗑️ Корзина</span><span class="chip" id="cntTrash">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="punish">
+        <span>⚖️ Наказания</span><span class="chip red" id="cntPunish" style="display:none">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="contests">
+        <span>🎁 Конкурсы</span><span class="chip" id="cntContests">0</span>
+      </button>
+    </div>
+
+    <div class="nav-sec" id="staffNav" style="display:none">
+      <div class="nav-lbl">Администрирование</div>
+      <button type="button" class="nav-item" data-tab="logs" id="navLogsBtn" style="display:none"><span>📜 Логи</span></button>
+      <button type="button" class="nav-item" data-tab="admin" id="navAdminBtn" style="display:none"><span>🛡️ Админ-панель</span></button>
+      <button type="button" class="nav-item" data-tab="updates" id="navUpdatesBtn" style="display:none">
+        <span>🧩 Обновления (7 ур.)</span><span class="chip" id="cntUpdates">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="testserver" id="navTestServerBtn" style="display:none">
+        <span>🧪 Тест-сервер (7 ур.)</span>
+      </button>
+    </div>
+
+    <div class="rail-foot">
+      <div>Автор: <strong>MILIY</strong> · TG: <strong>@pektarsss</strong></div>
+      <div id="syncFootText">Облако: подключение...</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-group">
+        <span class="badge" id="tbPlan">Free · 0 / 10</span>
+        <span class="badge green" id="tbAdmin" style="display:none">ADMIN</span>
+        <span class="badge green" id="tbServerMode">СЕРВЕР: ОСНОВНОЙ</span>
+        <button type="button" class="gold xs" id="btnSwitchToProdTop" style="display:none">↩ Вернуться на основной сервер</button>
+        <span class="badge gold" id="tbRestrict" style="display:none"></span>
+        <span class="badge green" id="tbSyncBadge">Синхронизация...</span>
+        <button type="button" class="sec xs" id="btnSyncNow">🔄 Обновить</button>
+      </div>
+      <div class="tb-group">
+        <input id="quickPromo" placeholder="Промокод..." style="width:165px;padding:5px 9px;font-size:12px">
+        <button type="button" class="gold xs" id="quickPromoBtn">Активировать</button>
+        <button type="button" class="sec xs" id="openPremBtn">Premium</button>
+        <button type="button" class="sec xs" id="logoutBtn" style="display:none">Выйти</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="lock-screen" id="lockScreen">
+        <div class="lock-box">
+          <div style="font-size:34px;margin-bottom:8px">⛔</div>
+          <h2 id="lockTitle" style="font-size:20px">Аккаунт заблокирован</h2>
+          <p id="lockSub" class="muted"></p>
+          <div class="card" style="text-align:left">
+            <div><strong>Причина:</strong> <span id="lockReason"></span></div>
+            <div style="margin-top:4px"><strong>Выдал:</strong> <span id="lockBy"></span></div>
+            <div style="margin-top:4px"><strong>Срок:</strong> <span id="lockTerm"></span></div>
+          </div>
+          <div class="row-btns" style="justify-content:center">
+            <button type="button" class="sec" id="lockExitBtn">Выйти из аккаунта</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. ДОКУМЕНТЫ -->
+      <section id="tab-docs">
+        <div class="docs-grid">
+          <div class="panel col-scroll">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2 style="margin:0">Документы</h2>
+              <button type="button" class="xs" id="btnNewDoc">+ Создать</button>
+            </div>
+            <input id="docFilterText" placeholder="Поиск по названию или тексту..." style="margin-top:8px">
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <button type="button" class="sec xs active" style="flex:1" id="fltAllDocs">Все</button>
+              <button type="button" class="sec xs" style="flex:1" id="fltFavDocs">⭐ Избранное</button>
+            </div>
+            <div class="doc-items" id="docItemsList"></div>
+            <div class="row-btns">
+              <button type="button" class="sec xs" style="flex:1" id="btnExportJson">Экспорт .json</button>
+              <button type="button" class="sec xs" style="flex:1" id="btnImportJson">Импорт .json</button>
+              <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+            </div>
+          </div>
+
+          <div class="panel col-scroll viewer-box" id="docViewerPanel" style="overflow-y:auto">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="sec xs" id="modeViewBtn">📖 Просмотр</button>
+                <button type="button" class="sec xs" id="modeEditBtn">✏️ Редактор</button>
+                <button type="button" class="sec xs" id="btnHistoryModal">🕒 История версий</button>
+                <button type="button" class="sec xs" id="btnLiveTplModal">⚡ Живые шаблоны</button>
+              </div>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="sec xs" id="fsMinus">A-</button>
+                <button type="button" class="sec xs" id="fsPlus">A+</button>
+                <button type="button" class="sec xs" id="btnFocus">⛶</button>
+              </div>
+            </div>
+
+            <div id="viewPane" style="margin-top:12px">
+              <div id="viewContent" style="text-align:center;padding:80px 16px;color:var(--muted)">
+                Выберите документ слева или нажмите <strong>«+ Создать»</strong>.
+              </div>
+            </div>
+
+            <div id="editPane" style="display:none;margin-top:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0" id="editTitleHdr">Новый документ</h3>
+                <div style="display:flex;gap:6px">
+                  <select id="pickLiveTpl" style="width:210px;padding:5px 8px;font-size:12px"></select>
+                  <button type="button" class="ok xs" id="useLiveTplBtn">Подставить</button>
+                </div>
+              </div>
+
+              <div class="g2">
+                <div>
+                  <label>Название</label>
+                  <input id="edName" placeholder="Например: Устав или Закон о полиции">
+                </div>
+                <div>
+                  <label>Тег / раздел</label>
+                  <input id="edTag" placeholder="МВД, Устав, Кодекс...">
+                </div>
+              </div>
+
+              <label style="margin-top:10px;display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="edFav" style="width:auto">
+                <span>⭐ Добавить в избранное</span>
+              </label>
+
+              <label>Текст документа</label>
+              <textarea id="edBody" style="min-height:220px" placeholder="Текст документа..."></textarea>
+
+              <label>Фотографии</label>
+              <input id="edImgs" type="file" accept="image/*" multiple>
+              <div id="edImgPreview" class="img-grid"></div>
+
+              <div class="row-btns">
+                <button type="button" id="btnSaveDoc">💾 Сохранить</button>
+                <button type="button" class="sec" id="btnClearDoc">Очистить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ЛОББИ -->
+      <section id="tab-lobbies" style="display:none">
+        <div class="lobby-grid">
+          <div class="panel col-scroll">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2 style="margin:0">Лобби и пати</h2>
+              <button type="button" class="xs" id="btnOpenCreateLobby">+ Создать</button>
+            </div>
+
+            <div class="card" style="padding:10px">
+              <label style="margin-top:0">Войти в лобби по коду</label>
+              <div style="display:flex;gap:6px">
+                <input id="joinCodeInput" placeholder="Код, напр. MLY-5102" style="text-transform:uppercase">
+                <button type="button" class="ok xs" id="btnJoinCode">Войти</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <button type="button" class="sec xs active" style="flex:1" id="fltMyLobby">Мои</button>
+              <button type="button" class="sec xs" style="flex:1" id="fltPubLobby">Открытые</button>
+            </div>
+
+            <div class="lobby-list" id="lobbyList"></div>
+          </div>
+
+          <div class="panel chat-wrap" id="lobbyChatBox">
+            <div style="color:var(--muted);text-align:center;margin:auto">
+              Выберите лобби слева, введите код приглашения или создайте своё пати.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. КОРЗИНА -->
+      <section id="tab-trash" style="display:none">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0">🗑️ Корзина документов</h2>
+            <button type="button" class="red xs" id="btnEmptyTrash">Очистить корзину</button>
+          </div>
+          <div id="trashList"></div>
+        </div>
+      </section>
+
+      <!-- 4. НАКАЗАНИЯ -->
+      <section id="tab-punish" style="display:none">
+        <div class="panel">
+          <h2>⚖️ Мои наказания и статус</h2>
+          <div class="g3">
+            <div class="stat"><span>Баны</span><strong id="stBan">0</strong></div>
+            <div class="stat"><span>Муты</span><strong id="stMute">0</strong></div>
+            <div class="stat"><span>Предупреждения (3/3 = бан 7 дн.)</span><strong id="stWarn">0 / 3</strong></div>
+          </div>
+          <div id="myPunishList" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <!-- 5. КОНКУРСЫ (СОЗДАЮТСЯ ЧЕРЕЗ АДМИНКУ / HTML-ОБНОВЛЕНИЯ) -->
+      <section id="tab-contests" style="display:none">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0">🎁 Конкурсы</h2>
+              <div class="muted">Участвуют зарегистрированные аккаунты. Конкурсы публикуются через админ-панель или HTML-обновления.</div>
+            </div>
+          </div>
+          <div id="contestsBox" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <!-- 6. ЛОГИ -->
+      <section id="tab-logs" style="display:none">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <h2 style="margin:0">📜 Журнал логов</h2>
+            <select id="logCatFilter" style="width:auto">
+              <option value="all">Все категории</option>
+              <option value="punish">Наказания</option>
+              <option value="staff">Админка</option>
+              <option value="promo">Промокоды</option>
+              <option value="lobby">Лобби</option>
+              <option value="contest">Конкурсы</option>
+              <option value="updates">Обновления</option>
+              <option value="server">Серверы</option>
+            </select>
+          </div>
+          <div id="logsBox" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <!-- 7. АДМИН-ПАНЕЛЬ -->
+      <section id="tab-admin" style="display:none">
+        <div class="panel" style="border-color:rgba(79,209,165,.45)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 style="margin:0" id="admTitle">Панель администрации</h2>
+            <span class="badge green" id="admLvlBadge">Уровень 0</span>
+          </div>
+
+          <div class="g2">
+            <div class="card" id="admPunishBox">
+              <h3>Выдать наказание</h3>
+              <label>Username игрока</label>
+              <input id="pTarget" placeholder="Логин игрока">
+              <label>Тип наказания</label>
+              <select id="pType">
+                <option value="warn">Предупреждение (авто-7 дней · 3/3 = бан 7 дн.)</option>
+                <option value="mute">Мут (запрет чата, пати и конкурсов)</option>
+                <option value="ban">Бан (временная блокировка аккаунта)</option>
+                <option value="blacklist">Чёрный список (ЧС навсегда)</option>
+              </select>
+              <div id="pDurFields">
+                <label>Длительность (дни / часы / минуты)</label>
+                <div class="g3" style="gap:6px">
+                  <input id="pDays" type="number" min="0" value="0" placeholder="Дни">
+                  <input id="pHours" type="number" min="0" value="1" placeholder="Часы">
+                  <input id="pMins" type="number" min="0" value="0" placeholder="Минуты">
+                </div>
+              </div>
+              <div id="pFixedNote" class="muted" style="margin-top:6px;display:none;color:var(--gold)"></div>
+              <label>Причина</label>
+              <input id="pReason" placeholder="Причина наказания">
+              <div class="row-btns">
+                <button type="button" class="red" id="btnIssuePunish">Выдать наказание</button>
+              </div>
+              <div id="admPunishHistory" style="margin-top:10px"></div>
+            </div>
+
+            <div class="card" id="admStaffBox">
+              <h3>Выдача админки и тега (1–7 ур.)</h3>
+              <label>Username</label>
+              <input id="sUser" placeholder="Логин">
+              <label>Уровень (1–7)</label>
+              <select id="sLvl">
+                <option value="1">1 — Мл. модератор</option>
+                <option value="2">2 — Модератор</option>
+                <option value="3">3 — Ст. модератор</option>
+                <option value="4">4 — Куратор</option>
+                <option value="5">5 — Гл. следящий</option>
+                <option value="6">6 — Зам. создателя</option>
+                <option value="7">7 — Создатель</option>
+              </select>
+              <label>Тег</label>
+              <input id="sTag" placeholder="[Модератор]">
+              <div class="row-btns">
+                <button type="button" class="gold" id="btnGrantStaff">Выдать</button>
+                <button type="button" class="red" id="btnRevokeStaff">Снять</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="g2">
+            <div class="card" id="admPromoBox">
+              <h3>Промокоды на Premium</h3>
+              <label>Код</label>
+              <input id="prCode" placeholder="FREE2026">
+              <label>Макс. активаций</label>
+              <input id="prMax" type="number" min="1" value="10">
+              <div class="row-btns">
+                <button type="button" id="btnCreatePromo">Создать промокод</button>
+              </div>
+              <div id="admPromoList" style="margin-top:8px"></div>
+            </div>
+
+            <div class="card" id="admContestBox">
+              <h3>Создать конкурс</h3>
+              <label>Название</label>
+              <input id="ctTitle" placeholder="Название конкурса">
+              <label>Победителей</label>
+              <input id="ctWinners" type="number" min="1" value="2">
+              <div class="row-btns">
+                <button type="button" class="gold" id="btnCreateContest">Опубликовать</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="admUsersBox">
+            <h3>Аккаунты и выдача Premium</h3>
+            <input id="admUserFilter" placeholder="Поиск по логину...">
+            <div id="admUsersList" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. ОБНОВЛЕНИЯ ЧЕРЕЗ HTML (АДМИН 7 УР.) -->
+      <section id="tab-updates" style="display:none">
+        <div class="panel" style="border-color:rgba(155,140,255,.55)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0">🧩 Выпуск обновлений через HTML (7 уровень)</h2>
+              <div class="muted">Применяет HTML-обновления на текущем сервере (основном или тестовом). Любое обновление можно выключить или удалить.</div>
+            </div>
+            <span class="badge gold">LEVEL 7</span>
+          </div>
+
+          <div class="card">
+            <label style="margin-top:0">Название обновления</label>
+            <input id="updTitle" placeholder="Например: Зимнее обновление">
+
+            <label>HTML-код обновления</label>
+            <textarea id="updHtml" style="min-height:150px;font-family:Consolas,monospace;font-size:12.5px" placeholder='<div class="card"><h3>Новость</h3><p>Текст обновления...</p></div>'></textarea>
+
+            <div class="row-btns">
+              <button type="button" class="gold" id="btnApplyUpdate">🚀 Применить обновление</button>
+              <button type="button" class="sec" id="btnClearUpdateForm">Очистить поле</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Список обновлений на текущем сервере</h3>
+            <div id="updatesListBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. РАЗДЕЛ ТЕСТ-СЕРВЕРА (АДМИН 7 УР.) -->
+      <section id="tab-testserver" style="display:none">
+        <div class="panel" style="border-color:rgba(56,189,248,.55)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0">🧪 Тест-сервер (изолированная среда 7 уровня)</h2>
+              <div class="muted">Изменения на тест-сервере хранятся в отдельной ветке базы и не затрагивают основной сервер.</div>
+            </div>
+            <span class="badge" id="testServerStatusBadge">АКТИВЕН</span>
+          </div>
+
+          <div class="card">
+            <div id="testServerActionText"></div>
+            <div class="row-btns" id="testServerActionBtns"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="customUpdatesContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка подтверждения перехода между основным и тест-сервером -->
+<div class="modal" id="serverSwitchModal">
+  <div class="modal-card" style="max-width:440px">
+    <h3 id="srvModalTitle">Переход между серверами</h3>
+    <p id="srvModalDesc" class="muted" style="margin:6px 0 0"></p>
+    <div class="row-btns">
+      <button type="button" class="ok" id="srvModalConfirm">Да, перейти</button>
+      <button type="button" class="sec" id="srvModalCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Остальные модалки -->
+<div class="modal" id="historyModal"><div class="modal-card"><h3>🕒 История версий документа</h3><div id="historyListBox"></div><div class="row-btns"><button type="button" class="sec" data-close="historyModal">Закрыть</button></div></div></div>
+<div class="modal" id="liveTplModal"><div class="modal-card" style="max-width:600px"><h3>⚡ Живые шаблоны с переменными</h3><p class="muted" style="margin:0 0 8px">Используйте переменные вроде <code>{ник}</code>, <code>{причина}</code>, <code>{дата}</code>, <code>{срок}</code>.</p><label>Название шаблона</label><input id="ltTitle"><label>Текст шаблона</label><textarea id="ltBody" style="min-height:110px"></textarea><div class="row-btns"><button type="button" id="btnSaveLt">Сохранить шаблон</button><button type="button" class="sec" id="btnNewLt">Очистить</button></div><div id="ltListBox" style="margin-top:12px"></div><div class="row-btns"><button type="button" class="sec" data-close="liveTplModal">Закрыть</button></div></div></div>
+<div class="modal" id="varsModal"><div class="modal-card" style="max-width:440px"><h3>Заполните переменные шаблона</h3><div id="varsFieldsBox"></div><div class="row-btns"><button type="button" class="ok" id="btnApplyVars">Вставить текст</button><button type="button" class="sec" data-close="varsModal">Отмена</button></div></div></div>
+<div class="modal" id="lobbyModal"><div class="modal-card"><h3 id="lobbyModTitle">Создать лобби</h3><div style="display:flex;align-items:center;gap:12px;margin:8px 0"><div class="ava lg" id="lobbyModAva">💬</div><div style="flex:1"><label style="margin-top:0">Фото пати</label><input id="lobbyModAvaFile" type="file" accept="image/*"></div></div><label>Название лобби</label><input id="lobbyModName"><label>Доступ</label><select id="lobbyModPriv"><option value="private">🔒 Закрытое (по коду)</option><option value="public">🌐 Открытое</option></select><label>Код подключения</label><div style="display:flex;gap:6px"><input id="lobbyModCode" style="text-transform:uppercase"><button type="button" class="sec xs" id="btnGenCode">Новый код</button></div><div class="row-btns"><button type="button" id="btnSaveLobby">Сохранить</button><button type="button" class="sec" data-close="lobbyModal">Отмена</button></div></div></div>
+<div class="modal" id="sendPkgModal"><div class="modal-card"><h3>📦 Отправить пакет документов в лобби</h3><label>Название пакета</label><input id="pkgNameInput"><label>Выберите документы для отправки</label><div id="pkgDocsCheckboxes" style="max-height:220px;overflow-y:auto;margin-top:6px"></div><div class="row-btns"><button type="button" class="ok" id="btnConfirmSendPkg">Отправить пакет</button><button type="button" class="sec" data-close="sendPkgModal">Отмена</button></div></div></div>
+<div class="modal" id="authModal"><div class="modal-card" style="max-width:420px"><h3>Вход / Регистрация</h3><label>Действие</label><select id="authMode"><option value="login">Войти</option><option value="register">Регистрация</option></select><label>Логин (username)</label><input id="authUser"><label>Пароль</label><input id="authPass" type="password"><div class="row-btns"><button type="button" id="btnAuthGo">Продолжить</button><button type="button" class="sec" data-close="authModal">Отмена</button></div></div></div>
+<div class="modal" id="profModal"><div class="modal-card" style="max-width:440px"><h3>Профиль и аватар</h3><div style="display:flex;align-items:center;gap:12px;margin:8px 0"><div class="ava lg" id="profAvaPrev">Г</div><div style="flex:1"><label style="margin-top:0">Аватарка</label><input id="profAvaFile" type="file" accept="image/*"></div></div><label>Логин</label><input id="profLogin"><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><h3 style="font-size:13.5px">Смена пароля (нужен текущий пароль)</h3><label>Текущий пароль</label><input id="profCurPass" type="password"><label>Новый пароль</label><input id="profNewPass" type="password"><div class="row-btns"><button type="button" id="btnSaveProf">Сохранить</button><button type="button" class="sec" data-close="profModal">Закрыть</button></div></div></div>
+<div class="modal" id="premModal"><div class="modal-card" style="max-width:420px"><h3>Premium навсегда</h3><p class="muted">60 документов и 100 ГБ. Активация по промокоду, в конкурсах или через Telegram <strong>@pektarsss</strong>.</p><label>Промокод</label><div style="display:flex;gap:6px"><input id="premCodeInput" placeholder="Введите код"><button type="button" class="gold" id="btnPremActivate">Активировать</button></div><div class="row-btns"><button type="button" class="sec" data-close="premModal">Закрыть</button></div></div></div>
+<div class="modal" id="confModal"><div class="modal-card" style="max-width:390px"><h3>Подтверждение</h3><p id="confText" style="margin:0"></p><div class="row-btns"><button type="button" class="red" id="confYes">Да</button><button type="button" class="sec" id="confNo">Отмена</button></div></div></div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const FIREBASE_DB_URL = 'https://milliy-hub-default-rtdb.europe-west1.firebasedatabase.app';
+
+const ADMIN_CREDS = { username: 'PEKTAR_ADMIN', password: 'Pk9#mX2$vL7@qR4!zT8' };
+const LEVEL_RULES = {
+  1: { name: 'Мл. модератор', warn: true, mute: true },
+  2: { name: 'Модератор', warn: true, mute: true, ban: true },
+  3: { name: 'Ст. модератор', warn: true, mute: true, ban: true, blacklist: true, revoke: true },
+  4: { name: 'Куратор', warn: true, mute: true, ban: true, blacklist: true, revoke: true, promo: true, contest: true },
+  5: { name: 'Гл. следящий', warn: true, mute: true, ban: true, blacklist: true, revoke: true, promo: true, contest: true, premium: true, logs: true },
+  6: { name: 'Зам. создателя', warn: true, mute: true, ban: true, blacklist: true, revoke: true, promo: true, contest: true, premium: true, logs: true, staff: true, maxGrant: 5 },
+  7: { name: 'Создатель', warn: true, mute: true, ban: true, blacklist: true, revoke: true, promo: true, contest: true, premium: true, logs: true, staff: true, maxGrant: 7 }
+};
+
+let currentServerEnv = 'prod';
+let isOnlineSync = false;
+let isSyncing = false;
+let lastRemoteSig = '';
+
+const S = {
+  user: 'guest',
+  accounts: [],
+  docs: [],
+  trash: [],
+  liveTemplates: [],
+  lobbies: [],
+  promos: [],
+  contests: [],
+  punishments: [],
+  logs: [],
+  updates: [],
+  meta: {},
+  tab: 'docs',
+  docFavOnly: false,
+  activeDocId: null,
+  activeLobbyId: null,
+  lobbyMineOnly: true,
+  editLobbyId: null,
+  editLtId: null,
+  draftImgs: [],
+  draftLobbyAva: '',
+  draftProfAva: '',
+  fontSize: 15
+};
+
+const $ = id => document.getElementById(id);
+const norm = s => String(s || '').trim().toLowerCase();
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+const fmt = ts => new Date(ts).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+function toast(msg, kind = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function confirmBox(text) {
+  return new Promise(res => {
+    $('confText').textContent = text;
+    $('confModal').classList.add('open');
+    const done = v => { $('confModal').classList.remove('open'); res(v); };
+    $('confYes').onclick = () => done(true);
+    $('confNo').onclick = () => done(false);
+  });
+}
+
+function askServerSwitchModal(title, desc) {
+  return new Promise(res => {
+    $('srvModalTitle').textContent = title;
+    $('srvModalDesc').textContent = desc;
+    $('serverSwitchModal').classList.add('open');
+    const done = v => { $('serverSwitchModal').classList.remove('open'); res(v); };
+    $('srvModalConfirm').onclick = () => done(true);
+    $('srvModalCancel').onclick = () => done(false);
+  });
+}
+
+function safeKey(raw) {
+  return encodeURIComponent(String(raw || '').trim().toLowerCase()).replace(/\./g, '%2E');
+}
+
+function envBaseUrl(env = currentServerEnv) {
+  const root = FIREBASE_DB_URL.replace(/\/+$/, '');
+  return `${root}/miliy_hub_v4/${env}`;
+}
+
+async function fbGet(path) {
+  const url = `${envBaseUrl()}/${path}.json`;
+  const resp = await fetch(url, { cache: 'no-store' });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  return await resp.json();
+}
+
+async function fbPut(path, data) {
+  const url = `${envBaseUrl()}/${path}.json`;
+  const resp = await fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data === undefined ? null : data)
+  });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  return await resp.json();
+}
+
+async function fbDelete(path) {
+  const url = `${envBaseUrl()}/${path}.json`;
+  const resp = await fetch(url, { method: 'DELETE' });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+}
+
+function mapToArray(obj) {
+  if (!obj || typeof obj !== 'object') return [];
+  return Object.values(obj).filter(x => x && typeof x === 'object');
+}
+
+function setSyncBadge(ok, text) {
+  isOnlineSync = ok;
+  if ($('tbSyncBadge')) {
+    $('tbSyncBadge').textContent = text || (ok ? 'Облако: онлайн' : 'Ошибка сети');
+    $('tbSyncBadge').className = ok ? 'badge green' : 'badge red';
+  }
+  if ($('syncFootText')) {
+    $('syncFootText').textContent = ok
+      ? `Облако: подключено (${new Date().toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit', second:'2-digit' })})`
+      : 'Облако: нет связи с базой';
+  }
+}
+
+async function ensureSeedData() {
+  const accRaw = await fbGet('accounts');
+  const accounts = mapToArray(accRaw);
+
+  if (!accounts.some(a => norm(a.username) === 'guest')) {
+    const g = { username: 'guest', password: '', plan: 'free', avatar: '', adminLevel: 0, adminTag: '' };
+    await fbPut(`accounts/${safeKey('guest')}`, g);
+  }
+
+  const admExisting = accounts.find(a => norm(a.username) === norm(ADMIN_CREDS.username));
+  const adm = {
+    username: ADMIN_CREDS.username,
+    password: (admExisting && admExisting.password) || ADMIN_CREDS.password,
+    plan: 'premium',
+    avatar: (admExisting && admExisting.avatar) || '',
+    adminLevel: 7,
+    adminTag: (admExisting && admExisting.adminTag) || '[Создатель]'
+  };
+  await fbPut(`accounts/${safeKey(ADMIN_CREDS.username)}`, adm);
+}
+
+async function pullAllFromCloud(silent = false) {
+  if (isSyncing) return;
+  isSyncing = true;
+  try {
+    const data = await fbGet('');
+    setSyncBadge(true, 'Облако: онлайн');
+
+    if (!data || typeof data !== 'object' || !data.accounts) {
+      await ensureSeedData();
+      const fresh = await fbGet('');
+      applyCloudSnapshot(fresh, silent);
+      return;
+    }
+
+    const sig = JSON.stringify({
+      a: data.accounts || {},
+      d: data.docs || {},
+      t: data.trash || {},
+      lt: data.liveTemplates || {},
+      l: data.lobbies || {},
+      pr: data.promos || {},
+      ct: data.contests || {},
+      p: data.punishments || {},
+      lg: data.logs || {},
+      u: data.updates || {}
+    });
+
+    if (sig !== lastRemoteSig) {
+      lastRemoteSig = sig;
+      applyCloudSnapshot(data, silent);
+    }
+  } catch (err) {
+    setSyncBadge(false, 'Нет связи с базой');
+    if (!silent) toast('Ошибка синхронизации с Firebase: ' + err.message, 'err');
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function applyCloudSnapshot(data, silent) {
+  const prevUpdatesSig = JSON.stringify(S.updates.map(u => ({ id: u.id, html: u.html, enabled: u.enabled })));
+
+  S.accounts = mapToArray(data.accounts);
+  S.docs = mapToArray(data.docs);
+  S.trash = mapToArray(data.trash);
+  S.liveTemplates = mapToArray(data.liveTemplates);
+  S.lobbies = mapToArray(data.lobbies);
+  S.promos = mapToArray(data.promos);
+  S.contests = mapToArray(data.contests);
+  S.punishments = mapToArray(data.punishments);
+  S.logs = mapToArray(data.logs);
+  S.updates = mapToArray(data.updates);
+
+  S.meta = {};
+  if (data.meta && typeof data.meta === 'object') {
+    Object.values(data.meta).forEach(m => {
+      if (m && typeof m === 'object' && m.key !== undefined) S.meta[m.key] = m.value;
+    });
+  }
+
+  const localSessUser = localStorage.getItem(`miliy_sess_user_${currentServerEnv}`);
+  if (localSessUser && S.accounts.some(a => norm(a.username) === norm(localSessUser))) {
+    S.user = S.accounts.find(a => norm(a.username) === norm(localSessUser)).username;
+  } else if (!S.accounts.some(a => norm(a.username) === norm(S.user))) {
+    S.user = currentServerEnv === 'test' ? ADMIN_CREDS.username : 'guest';
+    localStorage.setItem(`miliy_sess_user_${currentServerEnv}`, S.user);
+  }
+
+  const nextUpdatesSig = JSON.stringify(S.updates.map(u => ({ id: u.id, html: u.html, enabled: u.enabled })));
+  if (nextUpdatesSig !== prevUpdatesSig) {
+    renderCustomUpdatesContainer();
+  }
+
+  refreshShell();
+  if (S.tab === 'docs') renderDocs();
+  if (S.tab === 'lobbies') renderLobbies();
+  if (S.tab === 'trash') renderTrash();
+  if (S.tab === 'punish') renderPunishments();
+  if (S.tab === 'contests') renderContests();
+  if (S.tab === 'logs') renderLogs();
+  if (S.tab === 'admin') renderAdmin();
+  if (S.tab === 'updates') renderUpdatesTab();
+  if (S.tab === 'testserver') renderTestServerTab();
+
+  if (!silent) toast('Данные синхронизированы с общей базой', 'ok');
+}
+
+function isCreator(u = S.user) { return norm(u) === norm(ADMIN_CREDS.username); }
+function getAcc(u = S.user) {
+  return S.accounts.find(a => norm(a.username) === norm(u)) || { username: 'guest', password: '', plan: 'free', avatar: '', adminLevel: 0, adminTag: '' };
+}
+function isRegisteredAccount(u = S.user) {
+  const n = norm(u);
+  return Boolean(n && n !== 'guest' && S.accounts.some(a => norm(a.username) === n));
+}
+function getAdminLvl(acc = getAcc()) {
+  if (isCreator(acc.username)) return 7;
+  const l = Number(acc.adminLevel || 0);
+  return l >= 1 && l <= 7 ? l : 0;
+}
+function getPerms(acc = getAcc()) { const l = getAdminLvl(acc); return l > 0 ? LEVEL_RULES[l] : null; }
+function isPrem(acc = getAcc()) { return getAdminLvl(acc) > 0 || acc.plan === 'premium'; }
+function isPunishAct(p) { return p && !p.revoked && (!p.expiresAt || Date.now() < Number(p.expiresAt)); }
+function getActPunish(type, u = S.user) { return S.punishments.find(p => norm(p.target) === norm(u) && p.type === type && isPunishAct(p)) || null; }
+function hasRestr(type, u = S.user) { return Boolean(getActPunish(type, u)); }
+
+async function logEvent(cat, msg) {
+  const item = { id: uid(), cat, actor: S.user, msg, createdAt: Date.now() };
+  S.logs.unshift(item);
+  await fbPut(`logs/${safeKey(item.id)}`, item);
+}
+
+function readCompressedImg(file, maxPx = 1200) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) return reject(new Error('Нужно изображение'));
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('Ошибка чтения'));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => reject(new Error('Ошибка фото'));
+      im.onload = () => {
+        const sc = Math.min(1, maxPx / Math.max(im.width, im.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.width * sc));
+        cv.height = Math.max(1, Math.round(im.height * sc));
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/jpeg', 0.84));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+function avaHtml(src, name) {
+  return src ? `<img src="${src}">` : esc((name || '?').slice(0, 2).toUpperCase());
+}
+
+/* ================= ПЕРЕКЛЮЧЕНИЕ СЕРВЕРОВ ================= */
+async function loadServerState(targetEnv) {
+  currentServerEnv = targetEnv;
+  lastRemoteSig = '';
+  const savedSess = localStorage.getItem(`miliy_sess_user_${targetEnv}`);
+  S.user = savedSess || (targetEnv === 'test' ? ADMIN_CREDS.username : 'guest');
+  S.activeDocId = null;
+  S.activeLobbyId = null;
+  await ensureSeedData();
+  await pullAllFromCloud(true);
+  renderCustomUpdatesContainer();
+  refreshShell();
+  renderDocs();
+}
+
+async function switchServerWithConfirm(toEnv) {
+  if (toEnv === currentServerEnv) return;
+  if (toEnv === 'test') {
+    const ok = await askServerSwitchModal(
+      'Вы уверены, что хотите перейти на тест-сервер?',
+      'Откроется изолированный тест-сервер в общей базе (ветка test). Данные не затрагивают основной сервер.'
+    );
+    if (!ok) return;
+    await loadServerState('test');
+    goTab('docs');
+    toast('Вы перешли на тест-сервер', 'ok');
+  } else {
+    const ok = await askServerSwitchModal(
+      'Соглашение на переход на основной сервер',
+      'Вы подтверждаете переход обратно на основной сервер? На основном сервере действуют основные данные и аккаунты.'
+    );
+    if (!ok) return;
+    await loadServerState('prod');
+    goTab('docs');
+    toast('Вы вернулись на основной сервер', 'ok');
+  }
+}
+
+$('btnSwitchToProdTop').onclick = () => switchServerWithConfirm('prod');
+$('btnSyncNow').onclick = () => pullAllFromCloud(false);
+
+/* ================= НАВИГАЦИЯ ================= */
+function applyLockScreen() {
+  const scr = $('lockScreen');
+  if (isCreator(S.user)) { scr.classList.remove('open'); return false; }
+  const bl = getActPunish('blacklist');
+  const bn = getActPunish('ban');
+  if (bl) {
+    $('lockTitle').textContent = 'Заблокировано — ЧС';
+    $('lockSub').textContent = 'Аккаунт занесён в Чёрный Список навсегда.';
+    $('lockReason').textContent = bl.reason; $('lockBy').textContent = bl.issuedBy; $('lockTerm').textContent = 'Навсегда';
+    scr.classList.add('open'); return true;
+  }
+  if (bn) {
+    $('lockTitle').textContent = 'Временная блокировка (Бан)';
+    $('lockSub').textContent = 'Доступ к разделам закрыт до истечения срока бана.';
+    $('lockReason').textContent = bn.reason; $('lockBy').textContent = bn.issuedBy;
+    $('lockTerm').textContent = bn.expiresAt ? `До ${fmt(bn.expiresAt)}` : 'Временно';
+    scr.classList.add('open'); return true;
+  }
+  scr.classList.remove('open');
+  return false;
+}
+
+function goTab(tab) {
+  if (applyLockScreen()) return;
+  const lvl = getAdminLvl();
+  const perms = getPerms();
+  if (tab === 'admin' && lvl === 0) tab = 'docs';
+  if (tab === 'logs' && (!perms || !perms.logs)) tab = 'docs';
+  if ((tab === 'updates' || tab === 'testserver') && lvl < 7) tab = 'docs';
+
+  S.tab = tab;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['docs','lobbies','trash','punish','contests','logs','admin','updates','testserver'].forEach(t => {
+    const el = $('tab-' + t);
+    if (el) el.style.display = (t === tab) ? 'block' : 'none';
+  });
+
+  if (tab === 'lobbies') renderLobbies();
+  if (tab === 'trash') renderTrash();
+  if (tab === 'punish') renderPunishments();
+  if (tab === 'contests') renderContests();
+  if (tab === 'logs') renderLogs();
+  if (tab === 'admin') renderAdmin();
+  if (tab === 'updates') renderUpdatesTab();
+  if (tab === 'testserver') renderTestServerTab();
+}
+
+document.querySelectorAll('.nav-item').forEach(b => {
+  b.onclick = () => {
+    if (b.dataset.tab === 'testserver') {
+      switchServerWithConfirm('test');
+      return;
+    }
+    goTab(b.dataset.tab);
+  };
+});
+
+function refreshShell() {
+  const acc = getAcc();
+  const lvl = getAdminLvl(acc);
+  const perms = getPerms(acc);
+  const prem = isPrem(acc);
+  const myDocs = S.docs.filter(d => norm(d.owner) === norm(S.user));
+  const myTrash = S.trash.filter(d => norm(d.owner) === norm(S.user));
+  const myLobbies = S.lobbies.filter(l => (l.members || []).some(m => norm(m.username) === norm(S.user)));
+  const actPunish = S.punishments.filter(p => norm(p.target) === norm(S.user) && isPunishAct(p));
+
+  $('sideUser').textContent = acc.username === 'guest' ? 'Гость' : acc.username;
+  $('sideAva').innerHTML = avaHtml(acc.avatar, acc.username === 'guest' ? 'Г' : acc.username);
+  $('sideRole').textContent = lvl > 0 ? `${perms.name} (${lvl} ур.)` : (prem ? 'Premium' : 'Free');
+  $('logoutBtn').style.display = norm(S.user) === 'guest' ? 'none' : 'inline-block';
+
+  if (lvl > 0) {
+    $('staffNav').style.display = 'flex';
+    $('navAdminBtn').style.display = 'flex';
+    $('navLogsBtn').style.display = perms.logs ? 'flex' : 'none';
+    $('navUpdatesBtn').style.display = lvl >= 7 ? 'flex' : 'none';
+    $('navTestServerBtn').style.display = lvl >= 7 ? 'flex' : 'none';
+    $('cntUpdates').textContent = String(S.updates.length);
+    $('tbAdmin').style.display = 'inline-block';
+    $('tbAdmin').textContent = `${acc.adminTag || ''} Ур.${lvl}`.trim();
+  } else {
+    $('staffNav').style.display = 'none';
+    $('navAdminBtn').style.display = 'none';
+    $('navLogsBtn').style.display = 'none';
+    $('navUpdatesBtn').style.display = 'none';
+    $('navTestServerBtn').style.display = 'none';
+    $('tbAdmin').style.display = 'none';
+  }
+
+  const isTest = currentServerEnv === 'test';
+  $('tbServerMode').textContent = isTest ? 'СЕРВЕР: ТЕСТОВЫЙ' : 'СЕРВЕР: ОСНОВНОЙ';
+  $('tbServerMode').className = isTest ? 'badge gold' : 'badge green';
+  $('btnSwitchToProdTop').style.display = isTest ? 'inline-block' : 'none';
+
+  const m = hasRestr('mute'), w = hasRestr('warn');
+  if (m || w) {
+    $('tbRestrict').style.display = 'inline-block';
+    $('tbRestrict').textContent = [m ? '🔇 Мут' : '', w ? '⚠️ Варн' : ''].filter(Boolean).join(' · ');
+  } else {
+    $('tbRestrict').style.display = 'none';
+  }
+
+  const maxD = lvl > 0 ? '∞' : (prem ? 60 : 10);
+  $('tbPlan').textContent = `${lvl > 0 ? 'Admin' : (prem ? 'Premium' : 'Free')} · ${myDocs.length} / ${maxD}`;
+  $('tbPlan').className = prem ? 'badge gold' : 'badge';
+
+  $('cntDocs').textContent = myDocs.length;
+  $('cntLobbies').textContent = myLobbies.length;
+  $('cntTrash').textContent = myTrash.length;
+  $('cntContests').textContent = S.contests.filter(c => !c.finished).length;
+  if (actPunish.length > 0) { $('cntPunish').style.display = 'inline-block'; $('cntPunish').textContent = actPunish.length; }
+  else { $('cntPunish').style.display = 'none'; }
+
+  applyLockScreen();
+}
+
+function renderTestServerTab() {
+  if (getAdminLvl() < 7) return;
+  $('testServerStatusBadge').textContent = currentServerEnv === 'test' ? 'ТЕКУЩИЙ: ТЕСТ-СЕРВЕР' : 'ТЕКУЩИЙ: ОСНОВНОЙ';
+  if (currentServerEnv === 'test') {
+    $('testServerActionText').innerHTML = `<strong>Вы на тест-сервере.</strong> Данные ветки <code>test</code> хранятся отдельно от основного сервера.`;
+    $('testServerActionBtns').innerHTML = `<button type="button" class="gold" id="innerSwitchToProdBtn">↩ Вернуться на основной сервер</button>`;
+    $('innerSwitchToProdBtn').onclick = () => switchServerWithConfirm('prod');
+  } else {
+    $('testServerActionText').innerHTML = `<strong>Вы на основном сервере.</strong> Нажмите кнопку ниже, чтобы перейти на тест-сервер после подтверждения.`;
+    $('testServerActionBtns').innerHTML = `<button type="button" class="ok" id="innerSwitchToTestBtn">🧪 Перейти на тест-сервер</button>`;
+    $('innerSwitchToTestBtn').onclick = () => switchServerWithConfirm('test');
+  }
+}
+
+/* ================= ДОКУМЕНТЫ ================= */
+function setDocMode(mode) {
+  $('viewPane').style.display = mode === 'view' ? 'block' : 'none';
+  $('editPane').style.display = mode === 'edit' ? 'block' : 'none';
+}
+$('modeViewBtn').onclick = () => setDocMode('view');
+$('modeEditBtn').onclick = () => { fillLiveTplSelect(); setDocMode('edit'); };
+
+$('btnNewDoc').onclick = () => {
+  clearDocEditor();
+  $('editTitleHdr').textContent = 'Новый документ';
+  fillLiveTplSelect();
+  setDocMode('edit');
+};
+
+function clearDocEditor() {
+  delete $('btnSaveDoc').dataset.editId;
+  $('btnSaveDoc').textContent = '💾 Сохранить';
+  $('edName').value = ''; $('edTag').value = ''; $('edFav').checked = false; $('edBody').value = ''; $('edImgs').value = '';
+  S.draftImgs = []; renderDraftImgs();
+}
+$('btnClearDoc').onclick = clearDocEditor;
+
+$('edImgs').onchange = async e => {
+  for (const f of [...e.target.files]) {
+    try { S.draftImgs.push(await readCompressedImg(f, 1200)); } catch (err) { toast(err.message, 'err'); }
+  }
+  e.target.value = ''; renderDraftImgs();
+};
+
+function renderDraftImgs() {
+  $('edImgPreview').innerHTML = S.draftImgs.map((src, i) => `
+    <div class="img-tile"><img src="${src}"><button type="button" class="red xs" style="width:100%;margin-top:4px" data-rm-i="${i}">Убрать</button></div>
+  `).join('');
+  $('edImgPreview').querySelectorAll('[data-rm-i]').forEach(b => {
+    b.onclick = () => { S.draftImgs.splice(Number(b.dataset.rmI), 1); renderDraftImgs(); };
+  });
+}
+
+$('btnSaveDoc').onclick = async () => {
+  if (hasRestr('ban') || hasRestr('blacklist')) return toast('Доступ заблокирован.', 'err');
+  const title = $('edName').value.trim();
+  if (!title) return toast('Введите название документа.', 'err');
+  const text = $('edBody').value, tag = $('edTag').value.trim(), fav = $('edFav').checked;
+  const editId = $('btnSaveDoc').dataset.editId;
+
+  const myDocs = S.docs.filter(d => norm(d.owner) === norm(S.user));
+  const limit = getAdminLvl() > 0 ? 999999 : (isPrem() ? 60 : 10);
+  if (!editId && myDocs.length >= limit) return toast(`Лимит документов (${limit}) исчерпан.`, 'err');
+
+  let history = [];
+  if (editId) {
+    const prev = S.docs.find(d => d.id === editId);
+    if (prev) {
+      history = [...(prev.history || [])];
+      if (prev.text !== text || prev.title !== title) {
+        history.unshift({ id: uid(), title: prev.title, text: prev.text, savedAt: prev.updatedAt || Date.now() });
+        history = history.slice(0, 20);
+      }
+    }
+  }
+
+  const doc = { id: editId || uid(), owner: S.user, title, text, tag, fav, images: [...S.draftImgs], history, updatedAt: Date.now() };
+  await fbPut(`docs/${safeKey(doc.id)}`, doc);
+  const idx = S.docs.findIndex(x => x.id === doc.id);
+  if (idx >= 0) S.docs[idx] = doc; else S.docs.push(doc);
+
+  clearDocEditor();
+  refreshShell(); renderDocs(); openDoc(doc.id);
+  document.dispatchEvent(new CustomEvent('miliy:docSaved', { detail: { doc } }));
+  toast('Документ сохранён в общей базе', 'ok');
+};
+
+$('fltAllDocs').onclick = () => { S.docFavOnly = false; $('fltAllDocs').classList.add('active'); $('fltFavDocs').classList.remove('active'); renderDocs(); };
+$('fltFavDocs').onclick = () => { S.docFavOnly = true; $('fltFavDocs').classList.add('active'); $('fltAllDocs').classList.remove('active'); renderDocs(); };
+$('docFilterText').oninput = renderDocs;
+
+function renderDocs() {
+  const q = norm($('docFilterText').value);
+  const list = S.docs
+    .filter(d => norm(d.owner) === norm(S.user))
+    .filter(d => (!S.docFavOnly || d.fav) && (!q || norm(d.title).includes(q) || norm(d.text).includes(q)))
+    .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (b.updatedAt - a.updatedAt));
+
+  $('docItemsList').innerHTML = list.length ? list.map(d => `
+    <button type="button" class="doc-btn ${d.id === S.activeDocId ? 'active' : ''}" data-doc="${esc(d.id)}">
+      <div style="display:flex;justify-content:space-between;gap:6px">
+        <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.fav ? '⭐ ' : ''}${esc(d.title)}</strong>
+        ${d.tag ? `<span class="chip">${esc(d.tag)}</span>` : ''}
+      </div>
+      <div class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.text.slice(0, 70) || 'Без текста')}</div>
+    </button>
+  `).join('') : '<div class="muted" style="padding:12px">Документов нет.</div>';
+
+  $('docItemsList').querySelectorAll('[data-doc]').forEach(b => { b.onclick = () => openDoc(b.dataset.doc); });
+}
+
+function openDoc(id) {
+  S.activeDocId = id;
+  const d = S.docs.find(x => x.id === id);
+  if (!d) return;
+  renderDocs();
+  setDocMode('view');
+  document.dispatchEvent(new CustomEvent('miliy:docOpened', { detail: { doc: d } }));
+
+  $('viewContent').style.textAlign = 'left';
+  $('viewContent').style.padding = '0';
+  $('viewContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+      <div>
+        <h2 style="margin:0">${d.fav ? '⭐ ' : ''}${esc(d.title)} ${d.tag ? `<span class="chip">${esc(d.tag)}</span>` : ''}</h2>
+        <div class="muted">Обновлено: ${fmt(d.updatedAt)} · ${d.text.length} симв. · Версий в истории: ${(d.history || []).length}</div>
+      </div>
+      <div class="row-btns" style="margin:0">
+        <button type="button" class="ok xs" id="actCopyDoc">📋 Копировать</button>
+        <button type="button" class="sec xs" id="actEditDoc">✏️ Изменить</button>
+        <button type="button" class="sec xs" id="actTxtDoc">⬇️ .txt</button>
+        <button type="button" class="red xs" id="actTrashDoc">🗑️ В корзину</button>
+      </div>
+    </div>
+    <div class="doc-body">${esc(d.text) || '<span class="muted">Пусто</span>'}</div>
+    ${(d.images && d.images.length) ? `<div class="img-grid">${d.images.map(s => `<div class="img-tile"><img src="${s}"></div>`).join('')}</div>` : ''}
+  `;
+
+  $('actCopyDoc').onclick = async () => { await navigator.clipboard.writeText(d.text); toast('Текст скопирован', 'ok'); };
+  $('actEditDoc').onclick = () => {
+    $('btnSaveDoc').dataset.editId = d.id;
+    $('btnSaveDoc').textContent = '💾 Сохранить изменения';
+    $('editTitleHdr').textContent = `Редактирование: ${d.title}`;
+    $('edName').value = d.title; $('edTag').value = d.tag || ''; $('edFav').checked = Boolean(d.fav); $('edBody').value = d.text;
+    S.draftImgs = [...(d.images || [])]; renderDraftImgs(); fillLiveTplSelect(); setDocMode('edit');
+  };
+  $('actTxtDoc').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([d.title + '\n\n' + d.text], { type: 'text/plain;charset=utf-8' }));
+    a.download = d.title.replace(/[\\/:*?"<>|]/g, '_') + '.txt'; a.click();
+  };
+  $('actTrashDoc').onclick = async () => {
+    if (!(await confirmBox(`Переместить «${d.title}» в корзину?`))) return;
+    const tr = { ...d, deletedAt: Date.now() };
+    await fbPut(`trash/${safeKey(d.id)}`, tr);
+    await fbDelete(`docs/${safeKey(d.id)}`);
+    S.docs = S.docs.filter(x => x.id !== d.id);
+    S.trash.push(tr);
+    S.activeDocId = null;
+    $('viewContent').innerHTML = '<div style="text-align:center;padding:70px;color:var(--muted)">Документ в корзине.</div>';
+    refreshShell(); renderDocs(); toast('Перемещено в корзину', 'info');
+  };
+}
+
+$('btnHistoryModal').onclick = () => {
+  const d = S.docs.find(x => x.id === S.activeDocId);
+  if (!d) return toast('Сначала откройте документ.', 'err');
+  const hist = d.history || [];
+  $('historyListBox').innerHTML = hist.length ? hist.map(h => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><strong>${esc(h.title)}</strong><div class="muted">${fmt(h.savedAt)} · ${h.text.length} симв.</div></div>
+        <button type="button" class="ok xs" data-restore-h="${esc(h.id)}">Восстановить</button>
+      </div>
+      <div class="muted" style="margin-top:6px;white-space:pre-wrap;max-height:80px;overflow:auto">${esc(h.text.slice(0, 260))}</div>
+    </div>
+  `).join('') : '<div class="muted">История изменений для этого документа пока пуста.</div>';
+  $('historyListBox').querySelectorAll('[data-restore-h]').forEach(b => {
+    b.onclick = async () => {
+      const snap = hist.find(x => x.id === b.dataset.restoreH);
+      if (!snap) return;
+      d.history.unshift({ id: uid(), title: d.title, text: d.text, savedAt: d.updatedAt || Date.now() });
+      d.title = snap.title; d.text = snap.text; d.updatedAt = Date.now();
+      await fbPut(`docs/${safeKey(d.id)}`, d);
+      $('historyModal').classList.remove('open'); openDoc(d.id); toast('Версия восстановлена!', 'ok');
+    };
+  });
+  $('historyModal').classList.add('open');
+};
+
+function myLiveTpls() { return S.liveTemplates.filter(t => norm(t.owner) === norm(S.user)); }
+function fillLiveTplSelect() {
+  $('pickLiveTpl').innerHTML = '<option value="">— Выбрать живой шаблон —</option>' +
+    myLiveTpls().map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('');
+}
+$('btnLiveTplModal').onclick = () => { S.editLtId = null; $('ltTitle').value = ''; $('ltBody').value = ''; renderLtModalList(); $('liveTplModal').classList.add('open'); };
+$('btnNewLt').onclick = () => { S.editLtId = null; $('ltTitle').value = ''; $('ltBody').value = ''; };
+$('btnSaveLt').onclick = async () => {
+  const title = $('ltTitle').value.trim(), body = $('ltBody').value;
+  if (!title || !body.trim()) return toast('Заполните название и текст шаблона.', 'err');
+  const tpl = { id: S.editLtId || uid(), owner: S.user, title, body, updatedAt: Date.now() };
+  await fbPut(`liveTemplates/${safeKey(tpl.id)}`, tpl);
+  const idx = S.liveTemplates.findIndex(x => x.id === tpl.id);
+  if (idx >= 0) S.liveTemplates[idx] = tpl; else S.liveTemplates.push(tpl);
+  S.editLtId = null; $('ltTitle').value = ''; $('ltBody').value = '';
+  renderLtModalList(); fillLiveTplSelect(); toast('Живой шаблон сохранён', 'ok');
+};
+function renderLtModalList() {
+  const list = myLiveTpls();
+  $('ltListBox').innerHTML = list.length ? list.map(t => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div style="min-width:0;flex:1"><strong>${esc(t.title)}</strong><div class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.body)}</div></div>
+      <div class="row-btns" style="margin:0"><button type="button" class="sec xs" data-ed-lt="${esc(t.id)}">Изм.</button><button type="button" class="red xs" data-del-lt="${esc(t.id)}">Уд.</button></div>
+    </div>
+  `).join('') : '<div class="muted">Шаблонов пока нет.</div>';
+  $('ltListBox').querySelectorAll('[data-ed-lt]').forEach(b => { b.onclick = () => { const t = S.liveTemplates.find(x => x.id === b.dataset.edLt); if (t) { S.editLtId = t.id; $('ltTitle').value = t.title; $('ltBody').value = t.body; } }; });
+  $('ltListBox').querySelectorAll('[data-del-lt]').forEach(b => { b.onclick = async () => { await fbDelete(`liveTemplates/${safeKey(b.dataset.delLt)}`); S.liveTemplates = S.liveTemplates.filter(x => x.id !== b.dataset.delLt); renderLtModalList(); fillLiveTplSelect(); }; });
+}
+$('useLiveTplBtn').onclick = () => {
+  const tpl = S.liveTemplates.find(x => x.id === $('pickLiveTpl').value);
+  if (!tpl) return toast('Выберите шаблон.', 'err');
+  const matches = Array.from(new Set([...tpl.body.matchAll(/\{([^{}]+)\}/g)].map(m => m[1].trim())));
+  if (!matches.length) { $('edBody').value = $('edBody').value ? ($('edBody').value + '\n\n' + tpl.body) : tpl.body; return toast('Шаблон вставлен', 'ok'); }
+  $('varsFieldsBox').innerHTML = matches.map(k => `<label>${esc(k)}</label><input data-var-key="${esc(k)}" value="${k.toLowerCase() === 'дата' ? new Date().toLocaleDateString('ru-RU') : ''}">`).join('');
+  $('varsModal').classList.add('open');
+  $('btnApplyVars').onclick = () => {
+    let out = tpl.body;
+    $('varsFieldsBox').querySelectorAll('[data-var-key]').forEach(inp => {
+      const key = inp.dataset.varKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp(`\\{\\s*${key}\\s*\\}`, 'g'), inp.value);
+    });
+    $('edBody').value = $('edBody').value ? ($('edBody').value + '\n\n' + out) : out;
+    $('varsModal').classList.remove('open'); toast('Переменные подставлены!', 'ok');
+  };
+};
+$('fsPlus').onclick = () => { S.fontSize = Math.min(24, S.fontSize + 1); document.documentElement.style.setProperty('--doc-fs', S.fontSize + 'px'); };
+$('fsMinus').onclick = () => { S.fontSize = Math.max(12, S.fontSize - 1); document.documentElement.style.setProperty('--doc-fs', S.fontSize + 'px'); };
+$('btnFocus').onclick = () => $('docViewerPanel').classList.toggle('focus');
+
+/* ================= ЛОББИ ================= */
+function genCode() { return 'MLY-' + Math.floor(1000 + Math.random() * 9000); }
+$('btnOpenCreateLobby').onclick = () => {
+  if (norm(S.user) === 'guest') return toast('Войдите в аккаунт.', 'err');
+  if (hasRestr('mute')) return toast('Нельзя создавать пати во время мута.', 'err');
+  if (hasRestr('warn')) return toast('Нельзя создавать пати до истечения варна.', 'err');
+  S.editLobbyId = null; S.draftLobbyAva = '';
+  $('lobbyModTitle').textContent = 'Создать лобби'; $('lobbyModName').value = ''; $('lobbyModPriv').value = 'private'; $('lobbyModCode').value = genCode(); $('lobbyModAva').innerHTML = '💬';
+  $('lobbyModal').classList.add('open');
+};
+$('btnGenCode').onclick = () => { $('lobbyModCode').value = genCode(); };
+$('lobbyModAvaFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try { S.draftLobbyAva = await readCompressedImg(f, 256); $('lobbyModAva').innerHTML = avaHtml(S.draftLobbyAva, 'Л'); } catch (err) { toast(err.message, 'err'); }
+};
+$('btnSaveLobby').onclick = async () => {
+  const name = $('lobbyModName').value.trim(), privacy = $('lobbyModPriv').value, code = $('lobbyModCode').value.trim().toUpperCase() || genCode();
+  if (!name) return toast('Введите название.', 'err');
+  if (S.lobbies.some(l => l.code === code && l.id !== S.editLobbyId)) return toast('Код уже занят.', 'err');
+  if (S.editLobbyId) {
+    const l = S.lobbies.find(x => x.id === S.editLobbyId);
+    if (l) { l.name = name; l.privacy = privacy; l.code = code; if (S.draftLobbyAva) l.avatar = S.draftLobbyAva; await fbPut(`lobbies/${safeKey(l.id)}`, l); }
+  } else {
+    const nl = { id: uid(), name, privacy, code, avatar: S.draftLobbyAva, owner: S.user, members: [{ username: S.user, role: 'leader' }], messages: [{ id: uid(), sender: 'Система', text: `Лобби «${name}» создано · Код: ${code}`, createdAt: Date.now() }], createdAt: Date.now() };
+    await fbPut(`lobbies/${safeKey(nl.id)}`, nl);
+    S.lobbies.push(nl);
+    S.activeLobbyId = nl.id;
+    await logEvent('lobby', `Создано лобби «${name}» (${code})`);
+  }
+  $('lobbyModal').classList.remove('open'); refreshShell(); renderLobbies(); toast('Лобби сохранено', 'ok');
+};
+$('btnJoinCode').onclick = async () => {
+  if (norm(S.user) === 'guest') return toast('Войдите в аккаунт.', 'err');
+  if (hasRestr('mute')) return toast('Вход в пати ограничен во время мута.', 'err');
+  const code = $('joinCodeInput').value.trim().toUpperCase();
+  const l = S.lobbies.find(x => x.code === code);
+  if (!l) return toast('Лобби с таким кодом не найдено.', 'err');
+  if (!l.members.some(m => norm(m.username) === norm(S.user))) {
+    l.members.push({ username: S.user, role: 'member' });
+    l.messages = [...(l.messages || []), { id: uid(), sender: 'Система', text: `${S.user} вошёл по коду.`, createdAt: Date.now() }];
+    await fbPut(`lobbies/${safeKey(l.id)}`, l);
+  }
+  $('joinCodeInput').value = ''; S.activeLobbyId = l.id; refreshShell(); renderLobbies(); toast(`Вход в «${l.name}»`, 'ok');
+};
+$('fltMyLobby').onclick = () => { S.lobbyMineOnly = true; $('fltMyLobby').classList.add('active'); $('fltPubLobby').classList.remove('active'); renderLobbies(); };
+$('fltPubLobby').onclick = () => { S.lobbyMineOnly = false; $('fltPubLobby').classList.add('active'); $('fltMyLobby').classList.remove('active'); renderLobbies(); };
+
+function renderLobbies() {
+  const list = S.lobbies.filter(l => {
+    const isM = (l.members || []).some(m => norm(m.username) === norm(S.user));
+    return S.lobbyMineOnly ? isM : l.privacy === 'public';
+  });
+  $('lobbyList').innerHTML = list.length ? list.map(l => `
+    <div class="lobby-row ${l.id === S.activeLobbyId ? 'active' : ''}" data-l="${esc(l.id)}">
+      <div class="ava">${avaHtml(l.avatar, l.name)}</div>
+      <div style="min-width:0;flex:1"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.privacy === 'private' ? '🔒' : '🌐'} ${esc(l.name)}</div><div class="muted">Участников: ${(l.members || []).length} · Код: ${esc(l.code)}</div></div>
+    </div>
+  `).join('') : '<div class="muted" style="padding:10px">Лобби нет.</div>';
+
+  $('lobbyList').querySelectorAll('[data-l]').forEach(el => {
+    el.onclick = async () => {
+      const l = S.lobbies.find(x => x.id === el.dataset.l);
+      if (!l) return;
+      if (!(l.members || []).some(m => norm(m.username) === norm(S.user))) {
+        if (norm(S.user) === 'guest') return toast('Войдите в аккаунт.', 'err');
+        if (hasRestr('mute')) return toast('Вход в пати ограничен во время мута.', 'err');
+        l.members = [...(l.members || []), { username: S.user, role: 'member' }];
+        await fbPut(`lobbies/${safeKey(l.id)}`, l);
+      }
+      S.activeLobbyId = l.id; refreshShell(); renderLobbies();
+    };
+  });
+  renderLobbyChat();
+}
+
+function renderLobbyChat() {
+  const box = $('lobbyChatBox');
+  const l = S.lobbies.find(x => x.id === S.activeLobbyId);
+  if (!l) { box.innerHTML = '<div style="color:var(--muted);text-align:center;margin:auto">Выберите лобби слева.</div>'; return; }
+  const muted = hasRestr('mute');
+  const members = l.members || [];
+  const me = members.find(m => norm(m.username) === norm(S.user));
+  const isStaff = norm(l.owner) === norm(S.user) || (me && me.role === 'mod');
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:9px"><div class="ava">${avaHtml(l.avatar, l.name)}</div><div><div style="font-weight:750">${l.privacy === 'private' ? '🔒' : '🌐'} ${esc(l.name)}</div><div class="muted">Код: <strong>${esc(l.code)}</strong> · Участников: ${members.length}</div></div></div>
+      <div class="row-btns" style="margin:0"><button type="button" class="sec xs" id="btnCopyCode">📋 Код</button><button type="button" class="sec xs" id="btnToggleMemb">👥 Участники</button>${norm(l.owner) === norm(S.user) ? `<button type="button" class="sec xs" id="btnEditLobby">⚙️ Настройки</button>` : ''}</div>
+    </div>
+    <div id="membBox" class="card" style="display:none">
+      ${members.map(m => {
+        const ma = getAcc(m.username);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="display:flex;align-items:center;gap:7px"><div class="ava sm">${avaHtml(ma.avatar, m.username)}</div><span><strong>${esc(m.username)}</strong> (${m.role})</span></div>${isStaff && norm(m.username) !== norm(l.owner) && norm(m.username) !== norm(S.user) ? `<div style="display:flex;gap:5px"><button type="button" class="sec xs" data-mod="${esc(m.username)}">${m.role === 'mod' ? 'Снять мод.' : 'Мод.'}</button><button type="button" class="red xs" data-kick="${esc(m.username)}">Кик</button></div>` : ''}</div>`;
+      }).join('')}
+    </div>
+    <div class="chat-feed" id="chatFeed">
+      ${(l.messages || []).map(msg => {
+        const mine = norm(msg.sender) === norm(S.user), sa = getAcc(msg.sender);
+        return `<div class="msg ${mine ? 'mine' : ''}"><div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:4px">${msg.sender !== 'Система' ? `<div class="ava sm">${avaHtml(sa.avatar, msg.sender)}</div>` : ''}<strong>${esc(msg.sender)}</strong> · ${fmt(msg.createdAt)}</div>${msg.text ? `<div style="white-space:pre-wrap">${esc(msg.text)}</div>` : ''}${msg.pkg ? `<div class="pkg-box"><div style="font-weight:700;color:var(--ok)">📦 Пакет «${esc(msg.pkg.name)}» (${msg.pkg.docs.length} док.)</div>${msg.pkg.docs.map((pd, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12.5px"><span>📄 ${esc(pd.title)}</span><button type="button" class="ok xs" data-take-doc="${esc(msg.id)}:${idx}">Сохранить себе</button></div>`).join('')}</div>` : ''}</div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;gap:7px">
+      <button type="button" class="sec xs" id="btnOpenPkgModal" ${muted ? 'disabled' : ''}>📦 Пакет док.</button>
+      <input id="chatInp" placeholder="${muted ? 'Мут: писать в пати нельзя...' : 'Сообщение в группу...'}" ${muted ? 'disabled' : ''}>
+      <button type="button" id="btnSendMsg" ${muted ? 'disabled' : ''}>Отправить</button>
+    </div>
+  `;
+
+  $('chatFeed').scrollTop = $('chatFeed').scrollHeight;
+  $('btnCopyCode').onclick = async () => { await navigator.clipboard.writeText(l.code); toast('Код скопирован', 'ok'); };
+  $('btnToggleMemb').onclick = () => { $('membBox').style.display = $('membBox').style.display === 'none' ? 'block' : 'none'; };
+  if ($('btnEditLobby')) $('btnEditLobby').onclick = () => { S.editLobbyId = l.id; S.draftLobbyAva = l.avatar || ''; $('lobbyModTitle').textContent = 'Настройки лобби'; $('lobbyModName').value = l.name; $('lobbyModPriv').value = l.privacy; $('lobbyModCode').value = l.code; $('lobbyModAva').innerHTML = avaHtml(l.avatar, l.name); $('lobbyModal').classList.add('open'); };
+  box.querySelectorAll('[data-mod]').forEach(b => { b.onclick = async () => { const m = l.members.find(x => norm(x.username) === norm(b.dataset.mod)); if (m) { m.role = m.role === 'mod' ? 'member' : 'mod'; await fbPut(`lobbies/${safeKey(l.id)}`, l); renderLobbyChat(); } }; });
+  box.querySelectorAll('[data-kick]').forEach(b => { b.onclick = async () => { l.members = l.members.filter(x => norm(x.username) !== norm(b.dataset.kick)); await fbPut(`lobbies/${safeKey(l.id)}`, l); renderLobbies(); }; });
+  box.querySelectorAll('[data-take-doc]').forEach(b => {
+    b.onclick = async () => {
+      const [msgId, idxStr] = b.dataset.takeDoc.split(':');
+      const m = (l.messages || []).find(x => x.id === msgId);
+      const srcDoc = m && m.pkg && m.pkg.docs[Number(idxStr)];
+      if (!srcDoc) return;
+      const copy = { id: uid(), owner: S.user, title: srcDoc.title, text: srcDoc.text, tag: srcDoc.tag || 'Из пакета', fav: false, images: srcDoc.images || [], history: [], updatedAt: Date.now() };
+      await fbPut(`docs/${safeKey(copy.id)}`, copy);
+      S.docs.push(copy);
+      refreshShell(); renderDocs(); toast(`Документ «${copy.title}» сохранён!`, 'ok');
+    };
+  });
+
+  const send = async () => {
+    if (hasRestr('mute')) return toast('Мут: отправка запрещена.', 'err');
+    const txt = $('chatInp').value.trim();
+    if (!txt) return;
+    l.messages = [...(l.messages || []), { id: uid(), sender: S.user, text: txt, createdAt: Date.now() }];
+    await fbPut(`lobbies/${safeKey(l.id)}`, l);
+    $('chatInp').value = ''; renderLobbyChat();
+    document.dispatchEvent(new CustomEvent('miliy:lobbyActivity', { detail: { lobbyId: l.id } }));
+  };
+  $('btnSendMsg').onclick = send;
+  $('chatInp').onkeydown = e => { if (e.key === 'Enter') send(); };
+
+  $('btnOpenPkgModal').onclick = () => {
+    const myDocs = S.docs.filter(d => norm(d.owner) === norm(S.user));
+    if (!myDocs.length) return toast('Нет документов для пакета.', 'err');
+    $('pkgNameInput').value = 'Пакет документов';
+    $('pkgDocsCheckboxes').innerHTML = myDocs.map(d => `<label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);margin:6px 0"><input type="checkbox" value="${esc(d.id)}" style="width:auto"><span>${esc(d.title)}</span></label>`).join('');
+    $('sendPkgModal').classList.add('open');
+  };
+}
+
+$('btnConfirmSendPkg').onclick = async () => {
+  const l = S.lobbies.find(x => x.id === S.activeLobbyId);
+  if (!l) return;
+  const chosenIds = [...$('pkgDocsCheckboxes').querySelectorAll('input:checked')].map(i => i.value);
+  const chosenDocs = S.docs.filter(d => chosenIds.includes(d.id));
+  if (!chosenDocs.length) return toast('Отметьте хотя бы один документ.', 'err');
+  l.messages = [...(l.messages || []), { id: uid(), sender: S.user, text: '', pkg: { name: $('pkgNameInput').value.trim() || 'Пакет документов', docs: chosenDocs.map(d => ({ title: d.title, text: d.text, tag: d.tag, images: d.images || [] })) }, createdAt: Date.now() }];
+  await fbPut(`lobbies/${safeKey(l.id)}`, l);
+  $('sendPkgModal').classList.remove('open'); renderLobbyChat();
+  document.dispatchEvent(new CustomEvent('miliy:lobbyActivity', { detail: { lobbyId: l.id } }));
+  toast('Пакет документов отправлен!', 'ok');
+};
+
+/* ================= КОРЗИНА, НАКАЗАНИЯ, КОНКУРСЫ ================= */
+function renderTrash() {
+  const mine = S.trash.filter(d => norm(d.owner) === norm(S.user));
+  $('trashList').innerHTML = mine.length ? mine.map(d => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div><strong>${esc(d.title)}</strong><div class="muted">${fmt(d.deletedAt || Date.now())}</div></div>
+      <div class="row-btns" style="margin:0"><button type="button" class="ok xs" data-rst="${esc(d.id)}">Восстановить</button><button type="button" class="red xs" data-dp="${esc(d.id)}">Удалить</button></div>
+    </div>
+  `).join('') : '<div class="muted">Корзина пуста.</div>';
+  $('trashList').querySelectorAll('[data-rst]').forEach(b => {
+    b.onclick = async () => {
+      const it = S.trash.find(x => x.id === b.dataset.rst);
+      if (!it) return;
+      const rest = { ...it }; delete rest.deletedAt;
+      await fbPut(`docs/${safeKey(rest.id)}`, rest);
+      await fbDelete(`trash/${safeKey(it.id)}`);
+      S.trash = S.trash.filter(x => x.id !== it.id); S.docs.push(rest);
+      refreshShell(); renderTrash(); toast('Восстановлено', 'ok');
+    };
+  });
+  $('trashList').querySelectorAll('[data-dp]').forEach(b => {
+    b.onclick = async () => {
+      await fbDelete(`trash/${safeKey(b.dataset.dp)}`);
+      S.trash = S.trash.filter(x => x.id !== b.dataset.dp);
+      refreshShell(); renderTrash();
+    };
+  });
+}
+$('btnEmptyTrash').onclick = async () => {
+  const mine = S.trash.filter(d => norm(d.owner) === norm(S.user));
+  if (!mine.length || !(await confirmBox('Очистить корзину навсегда?'))) return;
+  for (const d of mine) await fbDelete(`trash/${safeKey(d.id)}`);
+  S.trash = S.trash.filter(d => norm(d.owner) !== norm(S.user));
+  refreshShell(); renderTrash();
+};
+
+function renderPunishments() {
+  const mine = S.punishments.filter(p => norm(p.target) === norm(S.user));
+  $('stBan').textContent = String(mine.filter(x => x.type === 'ban').length);
+  $('stMute').textContent = String(mine.filter(x => x.type === 'mute').length);
+  $('stWarn').textContent = `${mine.filter(x => x.type === 'warn' && isPunishAct(x)).length} / 3`;
+  const titles = { ban: 'Бан', mute: 'Мут', warn: 'Предупреждение (7 дней)', blacklist: 'ЧС' };
+  $('myPunishList').innerHTML = mine.length ? mine.slice().reverse().map(p => `
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(titles[p.type] || p.type)}</strong><span class="badge ${isPunishAct(p) ? 'red' : 'green'}">${isPunishAct(p) ? 'АКТИВНО' : 'ЗАВЕРШЕНО'}</span></div><div style="margin-top:5px"><strong>Причина:</strong> ${esc(p.reason)}</div><div class="muted">Выдал: ${esc(p.issuedBy)} · ${fmt(p.createdAt)} · ${p.expiresAt ? `До ${fmt(p.expiresAt)}` : 'Навсегда'}</div></div>
+  `).join('') : '<div class="muted">Наказаний нет.</div>';
+}
+
+function renderContests() {
+  const userIsReg = isRegisteredAccount(S.user);
+  const blocked = hasRestr('mute') || hasRestr('warn');
+  const perms = getPerms();
+
+  $('contestsBox').innerHTML = S.contests.length ? S.contests.map(c => {
+    const joined = (c.participants || []).some(u => norm(u) === norm(S.user));
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div><strong>${esc(c.title)}</strong><div class="muted">Мест: ${c.winnersCount} · Участников: ${(c.participants || []).length}</div></div>
+          <div class="row-btns" style="margin:0">
+            ${!c.finished ? `<button type="button" class="sec xs" data-jc="${esc(c.id)}" ${joined || !userIsReg || blocked ? 'disabled' : ''}>${joined ? 'Участвуете' : 'Участвовать'}</button>` : ''}
+            ${perms && perms.contest && !c.finished ? `<button type="button" class="gold xs" data-dc="${esc(c.id)}">Разыграть</button>` : ''}
+          </div>
+        </div>
+        ${c.finished ? `<div class="muted" style="margin-top:6px;color:var(--ok)">Конкурс окончен · Победители: ${esc((c.winners || []).join(', ') || 'нет')}</div>` : ''}
+      </div>
+    `;
+  }).join('') : '<div class="muted">Активных конкурсов нет. Создайте конкурс в админ-панели или добавьте через HTML-обновление.</div>';
+
+  $('contestsBox').querySelectorAll('[data-jc]').forEach(b => {
+    b.onclick = async () => {
+      const c = S.contests.find(x => x.id === b.dataset.jc);
+      c.participants = [...(c.participants || []), S.user];
+      await fbPut(`contests/${safeKey(c.id)}`, c);
+      renderContests(); toast('Вы записаны!', 'ok');
+    };
+  });
+  $('contestsBox').querySelectorAll('[data-dc]').forEach(b => {
+    b.onclick = async () => {
+      const c = S.contests.find(x => x.id === b.dataset.dc);
+      const validPool = (c.participants || []).filter(u => isRegisteredAccount(u)).sort(() => Math.random() - 0.5);
+      c.winners = validPool.slice(0, Math.min(c.winnersCount, validPool.length));
+      c.finished = true;
+      for (const w of c.winners) {
+        const a = S.accounts.find(x => norm(x.username) === norm(w));
+        if (a) { a.plan = 'premium'; await fbPut(`accounts/${safeKey(a.username)}`, a); }
+      }
+      await fbPut(`contests/${safeKey(c.id)}`, c);
+      renderContests(); refreshShell(); toast('Конкурс окончен!', 'ok');
+    };
+  });
+}
+
+/* ================= ЛОГИ И АДМИН-ПАНЕЛЬ ================= */
+function renderLogs() {
+  const perms = getPerms();
+  if (!perms || !perms.logs) return;
+  const f = $('logCatFilter').value;
+  const list = [...S.logs].sort((a, b) => b.createdAt - a.createdAt).filter(x => f === 'all' || x.cat === f);
+  $('logsBox').innerHTML = list.length ? list.slice(0, 80).map(l => `<div class="card" style="padding:10px"><div class="muted">[${esc(l.cat)}] <strong>${esc(l.actor)}</strong> · ${fmt(l.createdAt)}</div><div>${esc(l.msg)}</div></div>`).join('') : '<div class="muted">Логов нет.</div>';
+}
+$('logCatFilter').onchange = renderLogs;
+
+function syncPunishFields() {
+  const t = $('pType').value;
+  if (t === 'warn') { $('pDurFields').style.display = 'none'; $('pFixedNote').style.display = 'block'; $('pFixedNote').textContent = 'Варн на 7 дней. 3/3 = бан 7 дней.'; }
+  else if (t === 'blacklist') { $('pDurFields').style.display = 'none'; $('pFixedNote').style.display = 'block'; $('pFixedNote').textContent = 'ЧС навсегда.'; }
+  else { $('pDurFields').style.display = 'block'; $('pFixedNote').style.display = 'none'; }
+}
+$('pType').onchange = syncPunishFields;
+
+function renderAdmin() {
+  const lvl = getAdminLvl(), perms = getPerms();
+  if (lvl === 0) return;
+  syncPunishFields();
+  $('admTitle').textContent = `Админ-панель — ${perms.name}`; $('admLvlBadge').textContent = `Уровень ${lvl}`;
+  $('admStaffBox').style.display = perms.staff ? 'block' : 'none';
+  $('admPromoBox').style.display = perms.promo ? 'block' : 'none';
+  $('admContestBox').style.display = perms.contest ? 'block' : 'none';
+  $('admUsersBox').style.display = perms.premium ? 'block' : 'none';
+  $('admPromoList').innerHTML = S.promos.map(p => `<div class="muted" style="margin-top:4px"><strong>${esc(p.code)}</strong> · ${p.used || 0}/${p.maxUses}</div>`).join('');
+  $('admPunishHistory').innerHTML = S.punishments.slice(-8).reverse().map(p => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><span><strong>${esc(p.target)}</strong> [${esc(p.type)}] — ${esc(p.reason)}</span>${isPunishAct(p) && perms.revoke ? `<button type="button" class="sec xs" data-unp="${esc(p.id)}">Снять</button>` : ''}</div>`).join('');
+  $('admPunishHistory').querySelectorAll('[data-unp]').forEach(b => {
+    b.onclick = async () => {
+      const p = S.punishments.find(x => x.id === b.dataset.unp);
+      if (p) { p.revoked = true; await fbPut(`punishments/${safeKey(p.id)}`, p); await logEvent('punish', `Снято [${p.type}] с ${p.target}`); renderAdmin(); refreshShell(); toast('Снято', 'ok'); }
+    };
+  });
+  const q = norm($('admUserFilter').value);
+  $('admUsersList').innerHTML = S.accounts.filter(a => norm(a.username) !== 'guest' && (!q || norm(a.username).includes(q))).map(a => `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><span><strong>${esc(a.username)}</strong> (${a.plan === 'premium' ? 'Premium' : 'Free'}${a.adminLevel ? ` · Ур.${a.adminLevel}` : ''})</span>${!isCreator(a.username) ? `<button type="button" class="gold xs" data-prmu="${esc(a.username)}">${a.plan === 'premium' ? 'Снять Prem' : 'Выдать Prem'}</button>` : ''}</div>`).join('');
+  $('admUsersList').querySelectorAll('[data-prmu]').forEach(b => {
+    b.onclick = async () => {
+      const a = S.accounts.find(x => norm(x.username) === norm(b.dataset.prmu));
+      if (!a) return;
+      a.plan = a.plan === 'premium' ? 'free' : 'premium';
+      await fbPut(`accounts/${safeKey(a.username)}`, a);
+      renderAdmin(); toast('Статус обновлён', 'ok');
+    };
+  });
+}
+$('admUserFilter').oninput = renderAdmin;
+
+$('btnIssuePunish').onclick = async () => {
+  const perms = getPerms(), target = $('pTarget').value.trim(), type = $('pType').value, reason = $('pReason').value.trim();
+  if (!target || isCreator(target) || norm(target) === 'guest') return toast('Некорректный игрок.', 'err');
+  const targetAcc = S.accounts.find(a => norm(a.username) === norm(target));
+  if (!targetAcc) return toast('Такого зарегистрированного аккаунта не существует.', 'err');
+  if (!reason) return toast('Укажите причину.', 'err');
+  if (!perms || !perms[type]) return toast('Нет прав.', 'err');
+
+  const now = Date.now(), d7 = 7 * 86400000;
+  let expiresAt = null;
+  if (type === 'warn') expiresAt = now + d7;
+  else if (type === 'blacklist') expiresAt = null;
+  else {
+    const ms = (((Math.max(0, Number($('pDays').value) || 0) * 24) + Math.max(0, Number($('pHours').value) || 0)) * 60 + Math.max(0, Number($('pMins').value) || 0)) * 60000;
+    if (ms <= 0) return toast('Укажите срок.', 'err');
+    expiresAt = now + ms;
+  }
+
+  const p = { id: uid(), target: targetAcc.username, type, reason, issuedBy: S.user, createdAt: now, expiresAt, revoked: false };
+  await fbPut(`punishments/${safeKey(p.id)}`, p);
+  S.punishments.push(p);
+  await logEvent('punish', `Выдано [${type}] ${targetAcc.username}: ${reason}`);
+
+  if (type === 'warn') {
+    const wAct = S.punishments.filter(x => norm(x.target) === norm(targetAcc.username) && x.type === 'warn' && isPunishAct(x));
+    if (wAct.length >= 3) {
+      const ab = { id: uid(), target: targetAcc.username, type: 'ban', reason: 'Авто-бан на 7 дней за 3/3 варна', issuedBy: 'Система', createdAt: now, expiresAt: now + d7, revoked: false };
+      await fbPut(`punishments/${safeKey(ab.id)}`, ab);
+      S.punishments.push(ab);
+      toast(`3/3 варна! ${targetAcc.username} получил бан на 7 дней.`, 'err');
+    } else toast(`Варн выдан (${wAct.length}/3)`, 'ok');
+  } else toast(`Наказание выдано игроку ${targetAcc.username}`, 'ok');
+
+  $('pReason').value = ''; renderAdmin(); refreshShell();
+};
+
+$('btnGrantStaff').onclick = async () => {
+  const perms = getPerms(), u = $('sUser').value.trim(), lvl = Number($('sLvl').value), tag = $('sTag').value.trim();
+  if (!perms || !perms.staff || lvl > perms.maxGrant) return toast('Нет прав.', 'err');
+  const a = S.accounts.find(x => norm(x.username) === norm(u));
+  if (!a || isCreator(a.username) || norm(a.username) === 'guest') return toast('Аккаунт не найден.', 'err');
+  a.adminLevel = lvl; a.adminTag = tag;
+  await fbPut(`accounts/${safeKey(a.username)}`, a);
+  renderAdmin(); toast('Права выданы', 'ok');
+};
+$('btnRevokeStaff').onclick = async () => {
+  const perms = getPerms(), u = $('sUser').value.trim(), a = S.accounts.find(x => norm(x.username) === norm(u));
+  if (!perms || !perms.staff || !a || isCreator(a.username)) return toast('Невозможно снять.', 'err');
+  a.adminLevel = 0; a.adminTag = '';
+  await fbPut(`accounts/${safeKey(a.username)}`, a);
+  renderAdmin(); toast('Права сняты', 'info');
+};
+$('btnCreatePromo').onclick = async () => {
+  const code = $('prCode').value.trim().toUpperCase(), maxUses = Math.max(1, Number($('prMax').value) || 1);
+  if (!code) return toast('Введите код.', 'err');
+  const pr = { code, maxUses, used: 0 };
+  await fbPut(`promos/${safeKey(code)}`, pr);
+  const idx = S.promos.findIndex(x => x.code === code);
+  if (idx >= 0) S.promos[idx] = pr; else S.promos.push(pr);
+  $('prCode').value = ''; renderAdmin(); toast('Промокод создан в общей базе', 'ok');
+};
+$('btnCreateContest').onclick = async () => {
+  const title = $('ctTitle').value.trim() || 'Конкурс', winnersCount = Math.max(1, Number($('ctWinners').value) || 1);
+  const c = { id: uid(), title, winnersCount, participants: [], winners: [], finished: false };
+  await fbPut(`contests/${safeKey(c.id)}`, c);
+  S.contests.push(c);
+  $('ctTitle').value = ''; renderContests(); refreshShell(); toast('Конкурс опубликован', 'ok');
+};
+
+async function actPromo(raw) {
+  const code = raw.trim().toUpperCase();
+  if (!code) return toast('Введите промокод.', 'err');
+  if (!isRegisteredAccount(S.user)) return toast('Войдите в зарегистрированный аккаунт.', 'err');
+  const p = S.promos.find(x => String(x.code || '').toUpperCase() === code);
+  if (!p) return toast('Такого промокода не существует.', 'err');
+  if ((p.used || 0) >= p.maxUses) return toast('Лимит активаций промокода исчерпан.', 'err');
+  p.used = (p.used || 0) + 1;
+  await fbPut(`promos/${safeKey(p.code)}`, p);
+  const a = getAcc();
+  a.plan = 'premium';
+  await fbPut(`accounts/${safeKey(a.username)}`, a);
+  refreshShell(); toast(`Premium активирован по коду ${p.code}!`, 'ok');
+}
+$('quickPromoBtn').onclick = () => { actPromo($('quickPromo').value); $('quickPromo').value = ''; };
+$('btnPremActivate').onclick = () => { actPromo($('premCodeInput').value); $('premCodeInput').value = ''; $('premModal').classList.remove('open'); };
+$('openPremBtn').onclick = () => $('premModal').classList.add('open');
+
+/* ================= ОБНОВЛЕНИЯ ЧЕРЕЗ HTML ================= */
+function renderCustomUpdatesContainer() {
+  if (typeof window.__miliyCustomUpdateCleanup === 'function') {
+    try { window.__miliyCustomUpdateCleanup(); } catch (_) {}
+    window.__miliyCustomUpdateCleanup = null;
+  }
+
+  const host = $('customUpdatesContainer');
+  if (!host) return;
+  host.innerHTML = '';
+  const active = S.updates.filter(u => u.enabled !== false);
+  for (const u of active) {
+    const slot = document.createElement('div');
+    slot.className = 'upd-slot';
+    slot.dataset.updId = u.id;
+    slot.innerHTML = u.html || '';
+    slot.querySelectorAll('script').forEach(oldS => {
+      const ns = document.createElement('script');
+      [...oldS.attributes].forEach(at => ns.setAttribute(at.name, at.value));
+      ns.textContent = oldS.textContent;
+      oldS.replaceWith(ns);
+    });
+    host.appendChild(slot);
+  }
+}
+
+function renderUpdatesTab() {
+  if (getAdminLvl() < 7) return;
+  const sorted = [...S.updates].sort((a, b) => b.createdAt - a.createdAt);
+  $('updatesListBox').innerHTML = sorted.length ? sorted.map(u => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div><strong>${esc(u.title)}</strong> <span class="badge ${u.enabled !== false ? 'green' : 'red'}">${u.enabled !== false ? 'АКТИВНО' : 'ВЫКЛЮЧЕНО'}</span><div class="muted">Создал: ${esc(u.author)} · ${fmt(u.createdAt)}</div></div>
+        <div class="row-btns" style="margin:0"><button type="button" class="sec xs" data-tgl-upd="${esc(u.id)}">${u.enabled !== false ? 'Выключить' : 'Включить'}</button><button type="button" class="red xs" data-del-upd="${esc(u.id)}">Удалить</button></div>
+      </div>
+      <div class="upd-preview-code">${esc(u.html)}</div>
+    </div>
+  `).join('') : '<div class="muted">Обновлений пока нет.</div>';
+
+  $('updatesListBox').querySelectorAll('[data-tgl-upd]').forEach(b => {
+    b.onclick = async () => {
+      const u = S.updates.find(x => x.id === b.dataset.tglUpd);
+      if (!u) return;
+      u.enabled = u.enabled === false ? true : false;
+      await fbPut(`updates/${safeKey(u.id)}`, u);
+      renderCustomUpdatesContainer(); renderUpdatesTab();
+    };
+  });
+
+  $('updatesListBox').querySelectorAll('[data-del-upd]').forEach(b => {
+    b.onclick = async () => {
+      const u = S.updates.find(x => x.id === b.dataset.delUpd);
+      if (!u || !(await confirmBox(`Удалить обновление «${u.title}»?`))) return;
+      await fbDelete(`updates/${safeKey(u.id)}`);
+      S.updates = S.updates.filter(x => x.id !== u.id);
+      renderCustomUpdatesContainer(); renderUpdatesTab(); refreshShell();
+      toast('Обновление удалено', 'ok');
+    };
+  });
+}
+
+$('btnApplyUpdate').onclick = async () => {
+  if (getAdminLvl() < 7) return toast('Только для 7 уровня.', 'err');
+  const html = $('updHtml').value.trim();
+  const title = $('updTitle').value.trim() || `Обновление ${new Date().toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' })}`;
+  if (!html) return toast('Вставьте HTML-код.', 'err');
+  const item = { id: uid(), title, html, author: S.user, enabled: true, createdAt: Date.now() };
+  await fbPut(`updates/${safeKey(item.id)}`, item);
+  S.updates.push(item);
+  renderCustomUpdatesContainer(); renderUpdatesTab(); refreshShell();
+  toast('Обновление применено', 'ok');
+};
+$('btnClearUpdateForm').onclick = () => { $('updTitle').value = ''; $('updHtml').value = ''; };
+
+/* ================= АВТОРИЗАЦИЯ, ПРОФИЛЬ, ЭКСПОРТ/ИМПОРТ ================= */
+$('openAuthBtn').onclick = () => { $('authUser').value = ''; $('authPass').value = ''; $('authModal').classList.add('open'); };
+$('btnAuthGo').onclick = async () => {
+  const mode = $('authMode').value, u = $('authUser').value.trim(), p = $('authPass').value;
+  if (!u) return toast('Введите логин.', 'err');
+  await pullAllFromCloud(true);
+  const ex = S.accounts.find(a => norm(a.username) === norm(u));
+  if (mode === 'register') {
+    if (norm(u) === 'guest' || ex) return toast('Логин занят.', 'err');
+    if (p.length < 4) return toast('Пароль от 4 символов.', 'err');
+    const na = { username: u, password: p, plan: 'free', avatar: '', adminLevel: 0, adminTag: '' };
+    await fbPut(`accounts/${safeKey(na.username)}`, na);
+    S.accounts.push(na);
+    S.user = na.username;
+  } else {
+    if (!ex) return toast('Аккаунт не найден.', 'err');
+    if (ex.password && ex.password !== p) return toast('Неверный пароль.', 'err');
+    S.user = ex.username;
+  }
+  localStorage.setItem(`miliy_sess_user_${currentServerEnv}`, S.user);
+  $('authModal').classList.remove('open'); S.activeDocId = null;
+  renderCustomUpdatesContainer();
+  refreshShell();
+  if (!applyLockScreen()) { goTab('docs'); renderDocs(); toast(`Вход: ${S.user}`, 'ok'); }
+};
+
+$('openProfBtn').onclick = () => {
+  if (!isRegisteredAccount(S.user)) return toast('Сначала войдите в аккаунт.', 'err');
+  const a = getAcc(); S.draftProfAva = a.avatar || '';
+  $('profAvaPrev').innerHTML = avaHtml(a.avatar, a.username); $('profLogin').value = a.username; $('profCurPass').value = ''; $('profNewPass').value = '';
+  $('profModal').classList.add('open');
+};
+$('profAvaFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try { S.draftProfAva = await readCompressedImg(f, 256); $('profAvaPrev').innerHTML = avaHtml(S.draftProfAva, S.user); } catch (err) { toast(err.message, 'err'); }
+};
+$('btnSaveProf').onclick = async () => {
+  const a = getAcc(), nl = $('profLogin').value.trim(), cp = $('profCurPass').value, np = $('profNewPass').value;
+  if (!nl || norm(nl) === 'guest') return toast('Некорректный логин.', 'err');
+  if (S.accounts.some(x => norm(x.username) === norm(nl) && norm(x.username) !== norm(a.username))) return toast('Логин занят.', 'err');
+  if (np) { if (!cp || cp !== a.password) return toast('Неверный текущий пароль!', 'err'); if (np.length < 4) return toast('Новый пароль от 4 символов.', 'err'); a.password = np; }
+  a.avatar = S.draftProfAva;
+  if (norm(nl) !== norm(a.username)) {
+    const old = a.username;
+    await fbDelete(`accounts/${safeKey(old)}`);
+    a.username = nl;
+    for (const d of S.docs) {
+      if (norm(d.owner) === norm(old)) { d.owner = nl; await fbPut(`docs/${safeKey(d.id)}`, d); }
+    }
+    S.user = nl;
+    localStorage.setItem(`miliy_sess_user_${currentServerEnv}`, nl);
+  }
+  await fbPut(`accounts/${safeKey(a.username)}`, a);
+  await pullAllFromCloud(true);
+  $('profModal').classList.remove('open'); refreshShell(); renderDocs(); toast('Профиль обновлён', 'ok');
+};
+
+$('logoutBtn').onclick = () => {
+  S.user = 'guest'; S.activeDocId = null; S.activeLobbyId = null;
+  localStorage.setItem(`miliy_sess_user_${currentServerEnv}`, 'guest');
+  renderCustomUpdatesContainer(); refreshShell(); goTab('docs'); renderDocs(); toast('Выход выполнен', 'info');
+};
+$('lockExitBtn').onclick = () => $('logoutBtn').click();
+
+$('btnExportJson').onclick = () => {
+  const payload = getAdminLvl() > 0
+    ? { accounts: S.accounts, docs: S.docs, liveTemplates: S.liveTemplates, lobbies: S.lobbies, promos: S.promos, updates: S.updates }
+    : { docs: S.docs.filter(d => norm(d.owner) === norm(S.user)), liveTemplates: myLiveTpls() };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  a.download = `miliy-hub-${currentServerEnv}-${S.user}.json`; a.click(); toast('Экспорт готов', 'ok');
+};
+$('btnImportJson').onclick = () => $('importJsonFile').click();
+$('importJsonFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    for (const d of (Array.isArray(data.docs) ? data.docs : [])) {
+      if (d && d.title) {
+        const nd = { ...d, id: d.id || uid(), owner: S.user, updatedAt: Date.now() };
+        await fbPut(`docs/${safeKey(nd.id)}`, nd);
+      }
+    }
+    await pullAllFromCloud(true);
+    refreshShell(); renderDocs(); toast('Импорт завершён', 'ok');
+  } catch (_) { toast('Ошибка JSON', 'err'); }
+};
+
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => $(b.dataset.close).classList.remove('open'); });
+document.querySelectorAll('.modal').forEach(m => { m.onclick = e => { if (e.target === m && m.id !== 'serverSwitchModal') m.classList.remove('open'); }; });
+
+(async function start() {
+  await loadServerState('prod');
+  if (!applyLockScreen()) goTab('docs');
+  setInterval(() => { pullAllFromCloud(true); }, 2500);
+})();
+</script>
+</body>
+</html>
